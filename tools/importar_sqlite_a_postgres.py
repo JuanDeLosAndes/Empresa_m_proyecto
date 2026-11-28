@@ -11,7 +11,7 @@ from app.models.diagnostico import campos_del_proyecto
 TABLAS = (
     "roles", "empresas", "usuarios", "personas_naturales", "administradores",
     "categorias", "maquinarias", "alquileres", "facturas", "facturas_empresa",
-    "solicitudes_empresa", "cotizaciones", "registros_pendientes", "pedidos_pago", "recuperaciones",
+    "solicitudes_empresa", "invitaciones_empresa", "cotizaciones", "registros_pendientes", "pedidos_pago", "recuperaciones",
 )
 
 

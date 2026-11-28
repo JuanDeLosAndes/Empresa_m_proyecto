@@ -1,4 +1,5 @@
 from app.database import transaccion
+from app.models.credenciales import validar_correo
 
 
 class SolicitudEnConflicto(ValueError):
@@ -19,7 +20,11 @@ def panel_persona(usuario):
             (usuario,),
         ).fetchone()
         empresas = db.execute("SELECT id_empresa, nombre, nit FROM empresas ORDER BY nombre").fetchall()
-    return {"actual": actual, "empresas": empresas}
+        invitaciones = db.execute(
+            """SELECT e.id_empresa, e.nombre FROM invitaciones_empresa i JOIN empresas e USING(id_empresa)
+               WHERE i.id_usuario = ? ORDER BY e.nombre""", (usuario,),
+        ).fetchall()
+    return {"actual": actual, "empresas": empresas, "invitaciones": invitaciones}
 
 
 def panel_empresa(empresa):
@@ -61,6 +66,7 @@ def resolver(empresa, usuario, aceptar):
                               (empresa, usuario))
             if not alta.rowcount:
                 raise SolicitudEnConflicto("El usuario ya pertenece a una empresa")
+            db.execute("DELETE FROM invitaciones_empresa WHERE id_usuario = ?", (usuario,))
 
 
 def retirar(empresa, usuario):
@@ -71,3 +77,46 @@ def retirar(empresa, usuario):
         )
         if not cambio.rowcount:
             raise RegistroNoEncontrado("Integrante no encontrado en tu empresa")
+
+
+def salir(usuario):
+    with transaccion(serializar="afiliacion") as db:
+        cambio = db.execute("UPDATE usuarios SET id_empresa = NULL WHERE id_usuario = ? AND id_empresa IS NOT NULL",
+                            (usuario,))
+        if not cambio.rowcount:
+            raise SolicitudEnConflicto("Ya no perteneces a una empresa.")
+
+
+def invitar(empresa, correo):
+    correo = validar_correo(correo)
+    with transaccion(serializar="afiliacion") as db:
+        persona = db.execute(
+            """SELECT id_usuario, id_empresa FROM personas_naturales JOIN usuarios USING(id_usuario)
+               WHERE lower(correo) = ?""", (correo,),
+        ).fetchone()
+        if persona is None or persona["id_empresa"] is not None:
+            raise SolicitudEnConflicto("Se necesita una cuenta personal registrada y sin empresa.")
+        usuario = persona["id_usuario"]
+        if db.execute("SELECT 1 FROM solicitudes_empresa WHERE id_usuario = ? AND id_empresa = ?",
+                      (usuario, empresa)).fetchone():
+            raise SolicitudEnConflicto("Esta persona ya solicitó el ingreso. Puedes aceptar su solicitud.")
+        cambio = db.execute(
+            """INSERT INTO invitaciones_empresa (id_usuario, id_empresa) VALUES (?, ?)
+               ON CONFLICT (id_usuario, id_empresa) DO NOTHING""", (usuario, empresa),
+        )
+        if not cambio.rowcount:
+            raise SolicitudEnConflicto("Esa persona ya tiene tu invitación pendiente.")
+
+
+def responder_invitacion(usuario, empresa, aceptar):
+    with transaccion(serializar="afiliacion") as db:
+        cambio = db.execute("DELETE FROM invitaciones_empresa WHERE id_usuario = ? AND id_empresa = ?", (usuario, empresa))
+        if not cambio.rowcount:
+            raise RegistroNoEncontrado("La invitación ya no está disponible.")
+        if aceptar:
+            cambio = db.execute("UPDATE usuarios SET id_empresa = ? WHERE id_usuario = ? AND id_empresa IS NULL",
+                                (empresa, usuario))
+            if not cambio.rowcount:
+                raise SolicitudEnConflicto("Ya perteneces a una empresa.")
+            db.execute("DELETE FROM solicitudes_empresa WHERE id_usuario = ?", (usuario,))
+            db.execute("DELETE FROM invitaciones_empresa WHERE id_usuario = ?", (usuario,))

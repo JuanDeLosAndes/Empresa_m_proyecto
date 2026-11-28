@@ -3,27 +3,27 @@ const maquinaId = parseInt(contenedor.dataset.id);
 let esperaEstimacion;
 let versionEstimacion = 0;
 
-function incrementarHoras() {
-    const input = document.getElementById('cantidad-horas');
-    input.value = (parseInt(input.value) || 1) + 1;
-    actualizarTotal();
-}
+const precioUnitario = document.querySelector('[data-por-hora]');
+const pesosAlquiler = new Intl.NumberFormat('es-CO', {maximumFractionDigits: 2});
+const grupoDuracion = document.querySelector('[data-duracion]');
+const duracionDetalle = grupoDuracion
+    ? new DuracionAlquiler(grupoDuracion, actualizarTotal, actualizarTotal)
+    : null;
 
-function decrementarHoras() {
-    const input = document.getElementById('cantidad-horas');
-    if (parseInt(input.value) > 1) {
-        input.value = parseInt(input.value) - 1;
-        actualizarTotal();
-    }
-}
-
-function actualizarTotal() {
-    const horas = Number(inputHoras.value) * Number(unidadAlquiler.value);
+function actualizarTotal(duracion) {
+    const horas = duracion.total();
+    const tarifa = Number(precioUnitario.dataset.porHora);
+    const factor = duracion.porDias ? 24 : 1;
+    precioUnitario.textContent = '$' + pesosAlquiler.format(tarifa * factor)
+        + (duracion.porDias ? ' COP/día' : ' COP/hora');
+    const adicional = document.querySelector('[data-tarifa-adicional]');
+    adicional.hidden = !duracion.porDias;
+    adicional.textContent = 'Cada hora adicional cuesta $' + pesosAlquiler.format(tarifa) + ' COP.';
     const etiqueta = document.getElementById('total-estimado');
     const version = ++versionEstimacion;
     clearTimeout(esperaEstimacion);
-    if (!inputHoras.validity.valid || !Number.isSafeInteger(horas) || horas < 1) {
-        etiqueta.textContent = 'Escribe una cantidad entera entre 1 y ' + inputHoras.max + '.';
+    if (horas === null) {
+        etiqueta.textContent = 'Revisa la duración.';
         return;
     }
     etiqueta.textContent = 'Calculando…';
@@ -33,21 +33,13 @@ function actualizarTotal() {
             if (!respuesta.ok) throw new Error();
             const linea = await respuesta.json();
             if (version === versionEstimacion) {
-                etiqueta.textContent = '$' + linea.total_linea.toLocaleString('es-CO', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' COP';
+                etiqueta.textContent = '$' + pesosAlquiler.format(linea.total_linea) + ' COP';
             }
         } catch {
             if (version === versionEstimacion) etiqueta.textContent = 'No se pudo consultar el precio.';
         }
     }, 250);
 }
-
-const inputHoras = document.getElementById('cantidad-horas');
-const unidadAlquiler = document.querySelector('.detalle-cantidad .unidad-alquiler');
-if (unidadAlquiler) unidadAlquiler.addEventListener('change', () => {
-    inputHoras.max = Math.floor(2147483647 / Number(unidadAlquiler.value));
-    actualizarTotal();
-});
-if (inputHoras) inputHoras.addEventListener('input', actualizarTotal);
 
 // Galería: al pulsar una miniatura se cambia la imagen principal.
 const imagenPrincipal = document.getElementById('imagen-principal');
@@ -61,8 +53,8 @@ document.querySelectorAll('.detalle-miniatura').forEach(btn => {
 });
 
 function agregarAlCarrito() {
-    if (!inputHoras.reportValidity()) return;
-    const horas = Number(inputHoras.value) * Number(unidadAlquiler.value);
+    if (!duracionDetalle || !duracionDetalle.validar()) return;
+    const horas = duracionDetalle.total();
     fetch('/api/verificar-login', { method: 'GET', credentials: 'same-origin' })
         .then(res => res.json())
         .then(data => {

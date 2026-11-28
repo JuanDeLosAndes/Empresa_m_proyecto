@@ -7,11 +7,12 @@
     <title>{{ title|default("MSPS - Maquiservicio Pérez SAS") }}</title>
 
     <link rel="stylesheet" href="/static/css/carrito.css">
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=excavadora70">
     <link rel="stylesheet" href="/static/css/ajustes_interfaz.css?v=20261115c">
     {% block estilos_pagina %}{% endblock %}
     <link rel="stylesheet" href="/static/css/apariencia.css">
     <link rel="stylesheet" href="/static/css/ajustes_alquiler.css">
+    <link rel="stylesheet" href="/static/css/configuracion.css">
     <script src="/static/js/tema.js"></script>
 </head>
 <body>
@@ -28,7 +29,7 @@
 
     {% include "components/footer.html" %}
 
-    <script src="/static/js/validacion_campos.js" defer></script>
+    <script src="/static/js/validacion_campos.js?v=confirmacion" defer></script>
     <script src="/static/js/main.js" defer></script>
 
     {% if sesion and sesion.tipo == 'administrador' %}

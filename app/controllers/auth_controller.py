@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Form, Request
 import logging
 
-from app.models.credenciales import CampoInvalido
+from app.models.credenciales import CampoInvalido, confirmar_clave
 from app.models import registro_verificado, recuperacion
 from app.services.correo import CorreoNoDisponible, enviar_recuperacion, enviar_verificacion
 from app.views.builders import PageContextBuilder
@@ -34,8 +34,9 @@ def pagina_estado(request, texto, token=None, status=200, accion="verificar", ca
                                       headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
-def registrar(request, tipo, nombre, correo, contrasena, documento, **contacto):
+def registrar(request, tipo, nombre, correo, contrasena, documento, confirmar_contrasena, **contacto):
     try:
+        confirmar_clave(contrasena, confirmar_contrasena)
         registro_verificado.solicitar(tipo, nombre, correo, contrasena, documento, enviar=enviar_verificacion, **contacto)
     except ValueError as error:
         return pagina_estado(request, str(error), status=400, campo=error.campo if isinstance(error, CampoInvalido) else None)
@@ -46,14 +47,14 @@ def registrar(request, tipo, nombre, correo, contrasena, documento, **contacto):
 
 @router.post("/registro/persona")
 def registrar_persona(request: Request, cedula: str = Form(...), usuario: str = Form(...),
-                      correo: str = Form(...), contrasena: str = Form(...), telefono: str = Form("")):
-    return registrar(request, "persona", usuario, correo, contrasena, cedula, telefono=telefono)
+                      correo: str = Form(...), contrasena: str = Form(...), confirmar_contrasena: str = Form(""), telefono: str = Form("")):
+    return registrar(request, "persona", usuario, correo, contrasena, cedula, confirmar_contrasena, telefono=telefono)
 
 
 @router.post("/registro/empresa")
 def registrar_empresa(request: Request, nombre_empresa: str = Form(...), nit: str = Form(...),
-                      correo: str = Form(...), contrasena: str = Form(...), direccion: str = Form("")):
-    return registrar(request, "empresa", nombre_empresa, correo, contrasena, nit, direccion=direccion)
+                      correo: str = Form(...), contrasena: str = Form(...), confirmar_contrasena: str = Form(""), direccion: str = Form("")):
+    return registrar(request, "empresa", nombre_empresa, correo, contrasena, nit, confirmar_contrasena, direccion=direccion)
 
 
 @router.get("/verificar-correo")

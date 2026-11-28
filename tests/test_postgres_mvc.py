@@ -32,7 +32,7 @@ def test_esquema_relaciones_y_mvc(motor_sql, monkeypatch):
     cliente.cookies.set(SESSION_COOKIE_NAME, firmar_sesion("administrador", admin))
     informe = cliente.get("/admin/diagnostico").json()["relacional"]
     assert informe["motor"] == motor_sql and informe["ok"] and informe["faltantes"] == []
-    assert informe["tablas"] == 15 and informe["campos"] == len(campos_del_proyecto()) == 99
+    assert informe["tablas"] == 16 and informe["campos"] == len(campos_del_proyecto()) == 101
 
     enviados = {}
     monkeypatch.setattr("app.controllers.auth_controller.enviar_verificacion", lambda correo, token: enviados.update({correo: token}))
@@ -40,7 +40,7 @@ def test_esquema_relaciones_y_mvc(motor_sql, monkeypatch):
                                       ("empresa", "Constructora", "e@example.org", "900.123.456-7")]:
         campos = ({"usuario": nombre, "cedula": doc, "telefono": "3001234567"} if tipo == "persona"
                   else {"nombre_empresa": nombre, "nit": doc, "direccion": "Calle 10"})
-        respuesta = cliente.post("/registro/" + tipo, data={**campos, "correo": correo, "contrasena": "Secreto812345678!"})
+        respuesta = cliente.post("/registro/" + tipo, data={**campos, "correo": correo, "contrasena": "Secreto812345678!", "confirmar_contrasena": "Secreto812345678!"})
         assert respuesta.status_code == 200
         registro_verificado.confirmar(enviados[correo])
         with pytest.raises(ValueError):
@@ -116,7 +116,7 @@ def test_importar_con_ids_y_sin_sobrescribir(postgres, tmp_path):
         db.commit()
     antes = origen.read_bytes()
     conteos = importar(origen)
-    assert conteos["cotizaciones"] == 1 and len(conteos) == 15
+    assert conteos["cotizaciones"] == 1 and len(conteos) == 16
     assert MaquinariaModel.obtener_por_id(81).placa == "X-1"
     assert CategoriaModel.crear("Nueva").id_categoria == 101
     assert cotizacion.registrar(81, "B", "b@example.org", "3001112233", "Cotizar") == 96
@@ -217,4 +217,4 @@ def test_importa_la_generacion_sqlite_del_repositorio(postgres, tmp_path):
     conteos = importar(origen)
     assert conteos["pedidos_pago"] == conteos["registros_pendientes"] == 0
     assert MaquinariaModel.obtener_por_id(12).placa == "A-12"
-    assert estado_relacional()["campos"] == 99 and antes == origen.read_bytes()
+    assert estado_relacional()["campos"] == 101 and antes == origen.read_bytes()

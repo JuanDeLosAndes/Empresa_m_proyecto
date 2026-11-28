@@ -36,3 +36,7 @@ def validar_contrasena(valor: str) -> None:
             and any(c.isupper() for c in valor)
             and any(not c.isalnum() and not c.isspace() for c in valor)):
         raise CampoInvalido("contrasena", "Usa de 8 a 256 caracteres, con al menos una mayúscula y un símbolo.")
+
+def confirmar_clave(clave: str, confirmacion: str) -> None:
+    if not confirmacion or clave != confirmacion:
+        raise CampoInvalido("confirmar_contrasena", "Las dos contraseñas deben coincidir.")

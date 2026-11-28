@@ -184,3 +184,12 @@ CREATE TABLE IF NOT EXISTS recuperaciones (
     vence BIGINT NOT NULL
 );
 
+
+CREATE TABLE IF NOT EXISTS invitaciones_empresa (
+    id_empresa INTEGER NOT NULL REFERENCES empresas(id_empresa) ON DELETE CASCADE,
+    id_usuario INTEGER NOT NULL REFERENCES personas_naturales(id_usuario) ON DELETE CASCADE,
+    PRIMARY KEY (id_usuario, id_empresa)
+);
+
+
+

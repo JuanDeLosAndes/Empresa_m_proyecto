@@ -1,0 +1,42 @@
+.topbar .cuenta-tuerca {
+    display: inline-grid; place-items: center; width: 42px; height: 42px;
+    flex: none; border: 1px solid var(--borde); border-radius: 50%;
+    background: var(--superficie); color: var(--tinta); text-decoration: none;
+    font-family: system-ui, sans-serif; font-size: 25px; line-height: 1;
+}
+.topbar .cuenta-tuerca:hover, .topbar .cuenta-tuerca:focus-visible { border-color: var(--accion); color: var(--accion); }
+.cuenta-panel {
+    max-width: 1024px; margin: clamp(1rem, 4vw, 3rem) auto; padding: 0 1rem;
+    color: var(--tinta); line-height: 1.5;
+}
+.cuenta-cabecera { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.cuenta-cabecera h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 0; line-height: 1.15; }
+.cuenta-cabecera p { color: var(--secundario); margin: .4rem 0 0; }
+.cuenta-cabecera nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cuenta-cabecera nav a {
+    background: var(--suave); color: var(--tinta); border: 1px solid var(--borde);
+    padding: .35rem .8rem; border-radius: 2rem; text-decoration: none;
+}
+.cuenta-cabecera nav a:hover { border-color: var(--accion); }
+.cuenta-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 1rem; align-items: start; }
+.cuenta-tarjetas section {
+    padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--borde); border-radius: 1rem;
+    background: var(--superficie); scroll-margin-top: 6rem; min-width: 0;
+}
+.cuenta-tarjetas h2 { font-size: 1.15rem; margin: 0 0 1rem; }
+.cuenta-tarjetas form, .cuenta-tarjetas label { display: grid; gap: .4rem; }
+.cuenta-tarjetas form { gap: .85rem; }
+.cuenta-tarjetas input, .cuenta-tarjetas select {
+    box-sizing: border-box; min-width: 0; width: 100%; padding: .65rem .8rem; font: inherit;
+    color: var(--tinta); background: var(--suave); border: 1px solid var(--borde); border-radius: .55rem;
+}
+.cuenta-tarjetas .equipo-btn {
+    justify-self: start; padding: .6rem .9rem; border: 1px solid transparent;
+    border-radius: .55rem; background: #a43f08; color: white; font: inherit; cursor: pointer;
+}
+.cuenta-tarjetas .equipo-btn.secundaria { color: var(--tinta); background: var(--suave); border-color: var(--borde); }
+.cuenta-tarjetas .equipo-fila { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; align-items: center; margin: .65rem 0; }
+.cuenta-tarjetas .equipo-acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
+.cuenta-respuesta:empty { display: none; }
+.cuenta-panel :focus-visible { outline: 2px solid var(--color-orange, #e16c27); outline-offset: 2px; }
+html[data-tema="noche"] .cuenta-tuerca:hover { color: #ffac77; }

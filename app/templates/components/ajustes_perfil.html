@@ -1,0 +1,20 @@
+<section id="perfil">
+    <h2>{{ 'Nombre de la empresa' if sesion.tipo == 'empresa' else 'Nombre de usuario' }}</h2>
+    <form method="post" action="/api/cuenta/nombre" data-formulario="nombre">
+        <label>Nombre<input name="nombre" value="{{ sesion.nombre }}" maxlength="120" required></label>
+        <label>Contraseña actual<input name="actual" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="equipo-btn">Guardar nombre</button>
+        <p class="cuenta-respuesta" role="status"></p>
+    </form>
+</section>
+<section id="seguridad">
+    <h2>Cambiar contraseña</h2>
+    <form method="post" action="/api/cuenta/contrasena" data-formulario="clave">
+        <label>Contraseña actual<input name="actual" type="password" autocomplete="current-password" required></label>
+        <label>Nueva contraseña<input name="contrasena" type="password" {% include "components/auth/clave_atributos.html" %} required></label>
+        <small>De 8 a 256 caracteres, con una mayúscula y un símbolo.</small>
+        <label>Confirmar contraseña<input name="confirmar_contrasena" type="password" autocomplete="new-password" maxlength="256" required></label>
+        <button type="submit" class="equipo-btn">Guardar contraseña</button>
+        <p class="cuenta-respuesta" role="status"></p>
+    </form>
+</section>

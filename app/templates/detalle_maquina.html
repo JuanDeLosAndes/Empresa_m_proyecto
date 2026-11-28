@@ -1,4 +1,6 @@
+$archivos['app/templates/detalle_maquina.html'] = @'
 {% extends "base.html" %}
+{% from "components/duracion_alquiler.html" import duracion %}
 
 {% block estilos_pagina %}<link rel="stylesheet" href="{{ url_for('static', path='css/detalle_maquina.css') }}">{% endblock %}
 {% block content %}
@@ -121,21 +123,13 @@
                 {% if maquina.tiene_tarifa %}
                 <div class="detalle-precio">
                     <span class="precio-label">Costo de alquiler:</span>
-                    <span class="precio-valor">${{ "{:,.0f}".format(maquina.costo_por_hora) }} COP/hora</span>
+                    <span class="precio-valor" data-por-hora="{{ maquina.costo_por_hora }}">${{ "{:,.0f}".format(maquina.costo_por_hora) }} COP/hora</span>
                 </div>
 
                 {% if estimacion_inicial is not none %}
                 <div class="detalle-cantidad">
-                    <label for="cantidad-horas">Cantidad de alquiler:</label>
-                    <select class="unidad-alquiler" aria-label="Unidad de alquiler">
-                        <option value="1">Horas</option>
-                        <option value="24">Días (24 horas)</option>
-                    </select>
-                    <div class="cantidad-input-group">
-                        <button class="qty-btn" onclick="decrementarHoras()">−</button>
-                        <input type="number" id="cantidad-horas" min="1" max="2147483647" required value="1" class="cantidad-input">
-                        <button class="qty-btn" onclick="incrementarHoras()">+</button>
-                    </div>
+                    {{ duracion(1, maquina.placa) }}
+                    <small data-tarifa-adicional hidden></small>
                     <div class="total-estimado">
                         Total estimado: <span id="total-estimado" aria-live="polite">${{ "{:,.2f}".format(estimacion_inicial) }} COP</span>
                     </div>
@@ -218,5 +212,6 @@
 
 
 
-<script src="{{ url_for('static', path='js/detalle_maquina.js') }}" defer></script>
+<script defer src="/static/js/duracion_alquiler.js"></script>
+<script defer src="/static/js/detalle_maquina.js?v=mixto1"></script>
 {% endblock %}

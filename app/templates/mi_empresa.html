@@ -1,8 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="equipo-panel">
+<div class="cuenta-panel">
+    <header class="cuenta-cabecera">
+        <div><h1>{{ 'Configuración' if ajustes else 'Mi empresa' }}</h1>
+            <p>{{ sesion.nombre }} · {{ 'Empresa' if sesion.tipo == 'empresa' else 'Cuenta personal' }}</p>
+        </div>
+        {% if ajustes %}<nav aria-label="Secciones de configuración">
+            <a href="#perfil">Perfil</a><a href="#seguridad">Contraseña</a>
+            <a href="{{ '#integrantes' if sesion.tipo == 'empresa' else '#afiliacion' }}">{{ 'Integrantes' if sesion.tipo == 'empresa' else 'Mi empresa' }}</a>
+        </nav>{% endif %}
+    </header>
+    <div class="cuenta-tarjetas">
+    {% if ajustes %}{% include "components/ajustes_perfil.html" %}{% endif %}
     {% if sesion.tipo == 'empresa' %}
-    <h1>{{ sesion.nombre }}</h1>
+    <section id="invitar"><h2>Invitar integrante</h2>
+        <form method="post" data-formulario="invitar" action="/api/empresa/invitaciones">
+            <label>Correo de la cuenta personal<input type="email" name="correo" required maxlength="254"></label>
+            <button type="submit" class="equipo-btn">Enviar invitación</button>
+            <p class="cuenta-respuesta" role="status"></p>
+        </form>
+    </section>
     <section id="solicitudes">
         <h2>Solicitudes de ingreso</h2>
         {% for persona in pendientes %}
@@ -25,8 +42,9 @@
         {% else %}<p>Todavía no hay integrantes vinculados.</p>{% endfor %}
     </section>
     {% else %}
-    <h1>Mi empresa</h1>
+    <section id="afiliacion"><h2>Vinculación a empresa</h2>
     {% if actual.empresa %}<p>Perteneces a <strong>{{ actual.empresa }}</strong>.</p>
+    <button type="button" class="equipo-btn secundaria" data-accion="salir">Salir de la empresa</button>
     {% elif actual.pendiente %}<p>Tu solicitud para ingresar a <strong>{{ actual.pendiente }}</strong> está pendiente.</p>
     {% elif empresas %}
     <form id="solicitar-ingreso">
@@ -38,8 +56,19 @@
         <button class="equipo-btn">Solicitar ingreso</button>
     </form>
     {% else %}<p>Aún no hay empresas registradas.</p>{% endif %}
+    </section>
+    {% if invitaciones %}
+    <section><h2>Invitaciones recibidas</h2>
+        {% for e in invitaciones %}
+        <div class="equipo-fila"><strong>{{ e.nombre }}</strong><div class="equipo-acciones">
+            <button class="equipo-btn" data-invitacion="{{ e.id_empresa }}" value="aceptar">Aceptar invitación</button>
+            <button class="equipo-btn secundaria" data-invitacion="{{ e.id_empresa }}" value="rechazar">Rechazar</button>
+        </div></div>{% endfor %}
+    </section>
     {% endif %}
+    {% endif %}
+    </div>
     <p id="estado-equipo" role="status"></p>
 </div>
-<script defer src="/static/js/empresa.js"></script>
+<script defer src="/static/js/empresa.js?v=configuracion"></script>
 {% endblock %}

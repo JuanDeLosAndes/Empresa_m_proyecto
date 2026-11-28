@@ -9,6 +9,7 @@ from app.controllers.sesion import SesionActual, obtener_sesion_actual
 from app.factories import crear_carrito, crear_catalogo_fotos
 from app.models.carrito import CarritoModel, MaquinaNoEncontrada, RequiereCotizacion, MaquinaNoDisponible
 from pydantic import BaseModel, Field
+from app.views.maquinas import urls_de_imagenes
 from app.views.templating import templates
 
 router = APIRouter()
@@ -16,7 +17,7 @@ CarritoActual = Annotated[CarritoModel, Depends(crear_carrito)]
 
 
 class Horas(BaseModel):
-    horas: int = Field(ge=1)
+    horas: int = Field(ge=1, le=2_147_483_647)
 
 
 class ItemId(BaseModel):
@@ -24,7 +25,7 @@ class ItemId(BaseModel):
 
 
 class ItemNuevo(ItemId):
-    horas: int = Field(default=1, ge=1)
+    horas: int = Field(default=1, ge=1, le=2_147_483_647)
 
 
 @router.get("/api/maquinas/{id_maquinaria}/estimacion")
@@ -111,7 +112,9 @@ def ver_carrito(request: Request, carrito: CarritoActual):
     )
     context["carrito"] = resumen.lineas
     context["resumen"] = resumen
-    context["portadas"] = crear_catalogo_fotos().portadas_por_placa() if resumen.lineas else {}
+    if resumen.lineas:
+        catalogo = crear_catalogo_fotos()
+        categorias = sorted({linea.maquina.nombre_categoria for linea in resumen.lineas if linea.maquina.nombre_categoria})
+        context["portadas"] = catalogo.portadas_por_placa()
+        context["imagenes_categoria"] = urls_de_imagenes(request, catalogo.imagenes_por_categoria(categorias))
     return templates.TemplateResponse(request, "carrito.html", context)
-
-

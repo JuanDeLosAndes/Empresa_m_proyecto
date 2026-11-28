@@ -18,6 +18,7 @@ def sitio(tmp_path, monkeypatch):
 def cuenta(sitio, nombre, empresa=False):
     cliente = TestClient(sitio)
     datos = {"correo": nombre + "@example.org", "contrasena": "ClaveDePrueba12345678!"}
+    datos["confirmar_contrasena"] = datos["contrasena"]
     if empresa:
         ruta = "/registro/empresa"
         datos.update(nombre_empresa=nombre, nit={"Alquileres": "900123456", "Equipos": "900123457"}[nombre])
@@ -105,3 +106,4 @@ def test_contrato_de_almacenamiento(usar_proxy):
     assert almacen.obtener(archivo).contenido == b"nueva"
     almacen.eliminar(archivo)
     assert almacen.obtener(archivo) is None
+

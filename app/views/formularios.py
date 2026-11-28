@@ -35,6 +35,7 @@ class AuthFormFactory:
                 {"name": "usuario", "label": "Usuario", "type": "text", "placeholder": "Usuario"},
                 {"name": "correo", "label": "Correo electrónico", "type": "email", "placeholder": "Correo electrónico"},
                 {"name": "contrasena", "label": "Contraseña", "type": "password", "placeholder": "Contraseña"},
+                {"name": "confirmar_contrasena", "label": "Confirmar contraseña", "type": "password", "placeholder": "Confirmar contraseña"},
             ]
         if tipo == "empresa":
             return [
@@ -43,5 +44,6 @@ class AuthFormFactory:
                 {"name": "nit", "label": "NIT", "type": "text", "placeholder": "NIT"},
                 {"name": "correo", "label": "Correo electrónico", "type": "email", "placeholder": "Correo electrónico"},
                 {"name": "contrasena", "label": "Contraseña", "type": "password", "placeholder": "Contraseña"},
+                {"name": "confirmar_contrasena", "label": "Confirmar contraseña", "type": "password", "placeholder": "Confirmar contraseña"},
             ]
         raise ValueError(f"Tipo de registro no soportado: {tipo}")

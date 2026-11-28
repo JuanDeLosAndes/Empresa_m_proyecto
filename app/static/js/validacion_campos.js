@@ -27,6 +27,15 @@ document.querySelectorAll('.auth-panel__form, #modal-cotizacion form, .admin-for
                 }
             });
         }
+        if (input.name === 'confirmar_contrasena') {
+            const clave = form.elements.namedItem('contrasena');
+            const comparar = () => {
+                input.setCustomValidity(input.value && input.value !== clave.value ? 'Las dos contraseñas deben coincidir.' : '');
+                if (input.value) validar();
+            };
+            clave.addEventListener('input', comparar);
+            input.addEventListener('input', comparar);
+        }
         input.addEventListener('invalid', event => {
             event.preventDefault();
             validar();
@@ -39,7 +48,7 @@ document.querySelectorAll('.auth-panel__form, #modal-cotizacion form, .admin-for
             if (input.value || input.getAttribute('aria-invalid') === 'true') validar();
         });
         input.addEventListener('input', () => {
-            input.setCustomValidity('');
+            if (input.name !== 'confirmar_contrasena') input.setCustomValidity('');
             if (input.name === 'telefono' || input.getAttribute('aria-invalid') === 'true') validar();
         });
         form.addEventListener('reset', () => {

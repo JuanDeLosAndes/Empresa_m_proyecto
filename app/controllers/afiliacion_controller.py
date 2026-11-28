@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from app.views.builders import PageContextBuilder
 from app.controllers.dependencias import exigir_sesion
-from app.models import afiliacion
+from app.models import afiliacion, configuracion_cuenta
+from app.models.credenciales import CampoInvalido
 from app.views.templating import templates
 
 router = APIRouter()
@@ -31,6 +32,8 @@ class Decision(BaseModel):
 def ejecutar(operacion, *args):
     try:
         operacion(*args)
+    except CampoInvalido as error:
+        raise HTTPException(400, str(error)) from None
     except afiliacion.RegistroNoEncontrado as error:
         raise HTTPException(404, str(error))
     except afiliacion.SolicitudEnConflicto as error:
@@ -38,6 +41,7 @@ def ejecutar(operacion, *args):
     return {"status": "ok"}
 
 
+@router.get("/configuracion")
 @router.get("/mi-empresa")
 def panel(request: Request, sesion=Depends(exigir_sesion)):
     if sesion["tipo"] == "empresa":
@@ -46,8 +50,11 @@ def panel(request: Request, sesion=Depends(exigir_sesion)):
         datos = afiliacion.panel_persona(sesion["id"])
     else:
         raise HTTPException(403, "Se requiere una cuenta personal o de empresa")
-    contexto = PageContextBuilder().with_title("Mi empresa · MSPS").with_sesion(sesion).build()
-    return templates.TemplateResponse(request, "mi_empresa.html", {**contexto, **datos})
+    ajustes = request.url.path == "/configuracion"
+    titulo = "Configuración" if ajustes else "Mi empresa"
+    contexto = PageContextBuilder().with_title(titulo + " · MSPS").with_sesion(sesion).build()
+    return templates.TemplateResponse(request, "mi_empresa.html", {**contexto, **datos, "ajustes": ajustes},
+                                      headers={"Cache-Control": "no-store"})
 
 
 @router.post("/api/empresa/solicitudes", status_code=201)
@@ -63,3 +70,50 @@ def resolver(id_usuario: int, datos: Decision, sesion=Depends(empresa)):
 @router.delete("/api/empresa/integrantes/{id_usuario}")
 def retirar(id_usuario: int, sesion=Depends(empresa)):
     return ejecutar(afiliacion.retirar, sesion["id"], id_usuario)
+
+
+class Invitacion(BaseModel):
+    correo: str
+
+
+class EdicionNombre(BaseModel):
+    nombre: str
+    actual: str
+
+
+class EdicionClave(BaseModel):
+    actual: str
+    contrasena: str
+    confirmar_contrasena: str
+
+
+def titular(sesion=Depends(exigir_sesion)):
+    if sesion["tipo"] not in ("empresa", "persona_natural"):
+        raise HTTPException(403, "Se requiere una cuenta personal o de empresa")
+    return sesion
+
+
+@router.patch("/api/cuenta/nombre")
+def cambiar_nombre(datos: EdicionNombre, sesion=Depends(titular)):
+    return ejecutar(configuracion_cuenta.cambiar_nombre, sesion["tipo"], sesion["id"], datos.nombre, datos.actual)
+
+
+@router.patch("/api/cuenta/contrasena")
+def cambiar_clave(datos: EdicionClave, sesion=Depends(titular)):
+    return ejecutar(configuracion_cuenta.cambiar_clave, sesion["tipo"], sesion["id"], datos.actual,
+                    datos.contrasena, datos.confirmar_contrasena)
+
+
+@router.delete("/api/cuenta/empresa")
+def salir(sesion=Depends(persona)):
+    return ejecutar(afiliacion.salir, sesion["id"])
+
+
+@router.post("/api/empresa/invitaciones", status_code=201)
+def invitar(datos: Invitacion, sesion=Depends(empresa)):
+    return ejecutar(afiliacion.invitar, sesion["id"], datos.correo)
+
+
+@router.patch("/api/cuenta/invitaciones/{id_empresa}")
+def responder(id_empresa: int, datos: Decision, sesion=Depends(persona)):
+    return ejecutar(afiliacion.responder_invitacion, sesion["id"], id_empresa, datos.aceptar)
