@@ -127,23 +127,6 @@ async function enviarCotizacion(event) {
     }
 }
 
-function actualizarContadorCarrito() {
-    fetch('/api/carrito/cantidad', { credentials: 'same-origin' })
-        .then(res => res.json())
-        .then(data => {
-            const badge = document.getElementById('carrito-contador');
-            if (!badge) return;
-            if (data.cantidad > 0) {
-                badge.textContent = data.cantidad;
-                badge.style.display = 'flex';
-            } else {
-                badge.style.display = 'none';
-            }
-        })
-        .catch(err => console.error('Error contador carrito:', err));
-}
-
-actualizarContadorCarrito();
 
 window.onclick = function(event) {
     const modal = document.getElementById('modal-cotizacion');

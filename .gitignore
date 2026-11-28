@@ -18,3 +18,9 @@ deploy.zip
 
 .env
 app/respaldo_cuentas_*.db
+
+# Datos locales de SQLite y resultados generados por las pruebas
+/app/msps.db
+/app/msps.db-*
+/resultado_funcionamiento.xml
+.pytest_cache/

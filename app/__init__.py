@@ -38,6 +38,9 @@ def create_app() -> FastAPI:
         inicio = time.perf_counter()
         respuesta = await call_next(request)
         respuesta.headers["Server-Timing"] = f"app;dur={(time.perf_counter() - inicio) * 1000:.1f}"
+        es_html = respuesta.headers.get("content-type", "").startswith("text/html")
+        if es_html or request.url.path in ("/api/carrito/cantidad", "/api/verificar-login"):
+            respuesta.headers["Cache-Control"] = "no-store"
         return respuesta
 
     # SessionMiddleware

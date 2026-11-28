@@ -43,7 +43,12 @@ def test_ajustes_son_del_titular_y_requieren_clave_actual(motor_sql, empresa):
         UsuarioModel.crear_persona_natural("Persona", CLAVE, "7123", correo)
         UsuarioModel.crear_persona_natural("Ocupado", CLAVE, "7124", "otro@example.org")
     cliente = entrar(app, correo)
-    assert TestClient(app).get("/configuracion").status_code == 401
+    visitante = TestClient(app)
+    for ruta in ("/configuracion", "/mi-empresa"):
+        respuesta = visitante.get(ruta, follow_redirects=False)
+        assert respuesta.status_code == 303
+        assert respuesta.headers["location"] == "/?acceso=login"
+    assert visitante.patch("/api/cuenta/nombre", json={"nombre": "Nuevo", "actual": CLAVE}).status_code == 401
     assert cliente.get("/configuracion").status_code == 200
     assert cliente.patch("/api/cuenta/nombre", json={"nombre": "Nuevo", "actual": "Incorrecta"}).status_code == 400
     if not empresa:

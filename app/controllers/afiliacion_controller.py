@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from app.views.builders import PageContextBuilder
+from fastapi.responses import RedirectResponse
 from app.controllers.dependencias import exigir_sesion
+from app.controllers.sesion import obtener_sesion_actual
 from app.models import afiliacion, configuracion_cuenta
 from app.models.credenciales import CampoInvalido
 from app.views.templating import templates
@@ -43,7 +45,9 @@ def ejecutar(operacion, *args):
 
 @router.get("/configuracion")
 @router.get("/mi-empresa")
-def panel(request: Request, sesion=Depends(exigir_sesion)):
+def panel(request: Request, sesion=Depends(obtener_sesion_actual)):
+    if sesion is None:
+        return RedirectResponse("/?acceso=login", status_code=303, headers={"Cache-Control": "no-store"})
     if sesion["tipo"] == "empresa":
         datos = afiliacion.panel_empresa(sesion["id"])
     elif sesion["tipo"] == "persona_natural":

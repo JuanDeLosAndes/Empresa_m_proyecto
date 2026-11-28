@@ -1,3 +1,20 @@
+// El total se consulta por página y también después de recargar una vista restaurada.
+async function actualizarContadorCarrito() {
+    const contador = document.getElementById("carrito-contador");
+    if (!contador) return;
+    try {
+        const respuesta = await fetch("/api/carrito/cantidad", {cache: "no-store"});
+        if (!respuesta.ok) throw new Error("No se pudo consultar el carrito.");
+        const {cantidad} = await respuesta.json();
+        contador.textContent = String(cantidad);
+        contador.style.display = cantidad > 0 ? "flex" : "none";
+    } catch {
+        contador.textContent = "";
+        contador.style.display = "none";
+    }
+}
+actualizarContadorCarrito();
+
 /**
  * MSPS - interacción del navbar: mini pestañas de "Iniciar sesion" y
  * "Registrarse", incluyendo el paso previo de elegir tipo de cuenta

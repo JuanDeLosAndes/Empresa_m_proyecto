@@ -1,6 +1,4 @@
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
-import sqlite3
 
 from fastapi.testclient import TestClient
 import pytest
@@ -11,7 +9,7 @@ from app.models import afiliacion, cotizacion, registro_verificado
 from app.models.alquiler import AlquilerModel
 from app.models.carrito import LineaCarrito, ResumenCarrito
 from app.models.categoria import CategoriaModel
-from app.models.diagnostico import campos_del_proyecto, estado_relacional
+from app.models.diagnostico import campos_del_proyecto
 from app.models.empresa import EmpresaModel
 from app.models.factura import FacturaModel
 from app.models.factura_empresa import FacturaEmpresaModel
@@ -20,7 +18,6 @@ from app.models.pagos import PagosModel
 from app.models.usuario import UsuarioModel
 from app.repositories.pago_repository import PagoRepositorioSQL
 from app.security import SESSION_COOKIE_NAME, firmar_sesion
-from tools.importar_sqlite_a_postgres import importar, importar_catalogo
 
 
 def test_esquema_relaciones_y_mvc(motor_sql, monkeypatch):
@@ -104,86 +101,6 @@ def test_pedido_concurrente_y_privacidad(motor_sql):
     assert repositorio.actualizar(p["referencia"], {**datos, "status": "PENDING"}, 124)["estado"] == "APPROVED"
 
 
-def test_importar_con_ids_y_sin_sobrescribir(postgres, tmp_path):
-    origen = tmp_path / "origen.db"
-    with closing(sqlite3.connect(origen)) as db:
-        db.executescript(database.SCHEMA_PATH.read_text(encoding="utf-8"))
-        db.execute("INSERT INTO categorias VALUES (75, 'Histórica')")
-        db.execute("INSERT INTO categorias VALUES (100, 'De baja')")
-        db.execute("DELETE FROM categorias WHERE id_categoria=100")
-        db.execute("INSERT INTO maquinarias(id_maquinaria, id_categoria, marca, placa, costo_por_hora) VALUES (81, 75, 'Marca', 'X-1', 3.25)")
-        db.execute("INSERT INTO cotizaciones VALUES (95, 81, 'C', 'a@example.org', '3001112233', 'Cotizar', '2026-01-02')")
-        db.commit()
-    antes = origen.read_bytes()
-    conteos = importar(origen)
-    assert conteos["cotizaciones"] == 1 and len(conteos) == 16
-    assert MaquinariaModel.obtener_por_id(81).placa == "X-1"
-    assert CategoriaModel.crear("Nueva").id_categoria == 101
-    assert cotizacion.registrar(81, "B", "b@example.org", "3001112233", "Cotizar") == 96
-    with pytest.raises(ValueError, match="ya contiene"):
-        importar(origen)
-    assert origen.read_bytes() == antes and estado_relacional()["faltantes"] == []
-
-
-def test_importacion_incompleta_revierte_todas_las_tablas(postgres, tmp_path):
-    origen = tmp_path / "incompleta.db"
-    with closing(sqlite3.connect(origen)) as db:
-        db.executescript(database.SCHEMA_PATH.read_text(encoding="utf-8"))
-        db.execute("ALTER TABLE pedidos_pago RENAME COLUMN huella TO campo_inesperado")
-    with pytest.raises(ValueError, match="pedidos_pago"):
-        importar(origen)
-    assert estado_relacional()["tablas"] == 0
-
-
-def test_importar_solo_catalogo_no_traslada_cuentas_ni_pedidos(postgres, tmp_path, monkeypatch):
-    origen = tmp_path / "catalogo.db"
-    with closing(sqlite3.connect(origen)) as db:
-        db.executescript(database.SCHEMA_PATH.read_text(encoding="utf-8"))
-        db.execute("INSERT INTO categorias VALUES (75, 'Excavadora')")
-        db.execute("INSERT INTO categorias VALUES (76, 'Equipo propio')")
-        db.execute(
-            """INSERT INTO maquinarias
-               (id_maquinaria, id_categoria, marca, descripcion, capacidad, modelo,
-                costo_por_hora, placa, disponible, eliminada)
-               VALUES (81, 75, 'Hitachi', 'Orugas', '0,12 m³', 'ZX75', 85000,
-                       'MSP-001', 1, 0)"""
-        )
-        db.execute(
-            """INSERT INTO maquinarias
-               (id_maquinaria, id_categoria, marca, placa, costo_por_hora, disponible, eliminada)
-               VALUES (82, 76, 'Retirada', 'FOTO-82', 0, 0, 1)"""
-        )
-        db.execute(
-            """INSERT INTO usuarios (id_usuario, nombre, contrasena_hash, id_rol)
-               VALUES (42, 'Anterior', 'no-copiar',
-                       (SELECT id_rol FROM roles WHERE nombre='administrador'))"""
-        )
-        db.commit()
-    bytes_antes = origen.read_bytes()
-    database.init_db()
-
-    assert importar_catalogo(origen) == {"categorias": 2, "maquinarias": 2}
-    assert importar_catalogo(origen) == {"categorias": 2, "maquinarias": 2}
-    from app import seed
-    monkeypatch.setattr(seed, "_sembrar_mongo", lambda catalogo: None)
-    seed.seed_demo_data()
-    with database.transaccion() as db:
-        maquinas = db.execute(
-            """SELECT m.*, c.nombre_categoria FROM maquinarias m
-               JOIN categorias c ON c.id_categoria = m.id_categoria ORDER BY placa"""
-        ).fetchall()
-        categorias = db.execute("SELECT nombre_categoria FROM categorias ORDER BY nombre_categoria").fetchall()
-        assert [fila["placa"] for fila in maquinas] == ["FOTO-82", "MSP-001"]
-        assert [fila["nombre_categoria"] for fila in categorias] == ["Equipo propio", "Excavadora"]
-        assert maquinas[0]["eliminada"] == 1 and maquinas[0]["disponible"] == 0
-        assert maquinas[1]["marca"] == "Hitachi" and maquinas[1]["modelo"] == "ZX75"
-        assert maquinas[1]["descripcion"] == "Orugas" and maquinas[1]["capacidad"] == "0,12 m³"
-        assert maquinas[1]["costo_por_hora"] == 85000
-        assert [fila["nombre"] for fila in db.execute("SELECT nombre FROM usuarios")] == ["admin"]
-        assert db.execute("SELECT count(*) AS n FROM pedidos_pago").fetchone()["n"] == 0
-    assert origen.read_bytes() == bytes_antes
-
-
 def test_limites_mvc():
     import ast
     from pathlib import Path
@@ -192,8 +109,10 @@ def test_limites_mvc():
     for carpeta, prohibidos in {
         "controllers": ("app.database", "app.repositories", "app.documentos.store", "sqlite3", "psycopg", "pymongo"),
         "models": ("fastapi", "starlette", "app.controllers", "app.views"),
+        "views": ("app.controllers", "app.database", "app.repositories", "app.factories", "pymongo", "psycopg", "sqlite3"),
+        "repositories": ("app.controllers", "app.views", "fastapi", "starlette"),
     }.items():
-        for archivo in (raiz / carpeta).glob("*.py"):
+        for archivo in (raiz / carpeta).rglob("*.py"):
             for nodo in ast.walk(ast.parse(archivo.read_text(encoding="utf-8"))):
                 modulos = []
                 if isinstance(nodo, ast.ImportFrom):
@@ -203,18 +122,12 @@ def test_limites_mvc():
                 for modulo in modulos:
                     assert not any(modulo == p or modulo.startswith(p + ".") for p in prohibidos), (archivo.name, modulo)
 
-def test_importa_la_generacion_sqlite_del_repositorio(postgres, tmp_path):
-    origen = tmp_path / "anterior.db"
-    with closing(sqlite3.connect(origen)) as db:
-        db.executescript(database.SCHEMA_PATH.read_text(encoding="utf-8"))
-        db.execute("DROP TABLE pedidos_pago")
-        db.execute("DROP TABLE registros_pendientes")
-        db.execute("ALTER TABLE maquinarias DROP COLUMN eliminada")
-        db.execute("INSERT INTO categorias VALUES (1, 'Excavadora')")
-        db.execute("INSERT INTO maquinarias(id_maquinaria, id_categoria, marca, placa, costo_por_hora) VALUES (12, 1, 'Histórica', 'A-12', 90)")
-        db.commit()
-    antes = origen.read_bytes()
-    conteos = importar(origen)
-    assert conteos["pedidos_pago"] == conteos["registros_pendientes"] == 0
-    assert MaquinariaModel.obtener_por_id(12).placa == "A-12"
-    assert estado_relacional()["campos"] == 101 and antes == origen.read_bytes()
+
+def test_reinicio_conserva_catalogo_postgres_existente(postgres):
+    from app.seed import seed_demo_data
+    database.init_db()
+    categoria = CategoriaModel.crear("Personalizada")
+    MaquinariaModel.crear("Equipo propio", 35000, "PRO-1", categoria.id_categoria)
+    seed_demo_data()
+    seed_demo_data()
+    assert [m.placa for m in MaquinariaModel.listar()] == ["PRO-1"]

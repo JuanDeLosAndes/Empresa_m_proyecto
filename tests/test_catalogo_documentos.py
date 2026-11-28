@@ -4,7 +4,7 @@ import pytest
 from pymongo.errors import ServerSelectionTimeoutError
 
 from app.models.almacen import AlmacenNoDisponible
-from app.catalogo_maquinas import construir_catalogo
+from app.models.catalogo_maquinas import construir_catalogo
 from app.documentos.fichas import FichaExcavadora, FichaTecnicaFactory
 from app.documentos.maquina_documento import MaquinaDocumentoBuilder
 from app.documentos.store import MongoConnection, get_mongo_database

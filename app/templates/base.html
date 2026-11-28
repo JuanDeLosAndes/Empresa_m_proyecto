@@ -14,6 +14,16 @@
     <link rel="stylesheet" href="/static/css/ajustes_alquiler.css?v=dos-campos">
     <link rel="stylesheet" href="/static/css/configuracion.css?v=dos-campos">
     <script src="/static/js/tema.js"></script>
+    <script>
+        window.addEventListener("pageshow", function (evento) {
+            if (!evento.persisted) return;
+            {% if request.method == "GET" %}
+            window.location.reload();
+            {% else %}
+            window.location.replace("/");
+            {% endif %}
+        });
+    </script>
 </head>
 <body>
     {% include "components/navbar.html" %}
@@ -30,7 +40,7 @@
     {% include "components/footer.html" %}
 
     <script src="/static/js/validacion_campos.js?v=confirmacion" defer></script>
-    <script src="/static/js/main.js" defer></script>
+    <script src="/static/js/main.js?v=historial" defer></script>
 
     {% if sesion and sesion.tipo == 'administrador' %}
         <script src="/static/js/admin_maquinas.js?v=20261115c" defer></script>

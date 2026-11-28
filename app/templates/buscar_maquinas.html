@@ -142,21 +142,6 @@
         window.location.href = '/maquina/' + id;
     }
 
-    function actualizarContadorCarrito() {
-        fetch('/api/carrito/cantidad', { credentials: 'same-origin' })
-            .then(res => res.json())
-            .then(data => {
-                const badge = document.getElementById('carrito-contador');
-                if (data.cantidad > 0) {
-                    badge.textContent = data.cantidad;
-                    badge.style.display = 'flex';
-                } else {
-                    badge.style.display = 'none';
-                }
-            })
-            .catch(err => console.error('Error contador carrito:', err));
-    }
-
     document.querySelectorAll('.categoria').forEach(el => {
         el.addEventListener('click', () => filtrarCategoria(el.dataset.cat));
     });
@@ -167,7 +152,6 @@
 
     document.getElementById('buscar-input').addEventListener('keyup', filtrarMaquinas);
 
-    actualizarContadorCarrito();
 </script>
 {% include "components/admin_alta.html" %}
 {% endblock %}

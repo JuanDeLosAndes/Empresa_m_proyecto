@@ -9,7 +9,7 @@
 | Archivos de fotos | MongoDB GridFS, colecciones `fs.files` y `fs.chunks` |
 | Selección actual de máquinas y horas del carrito | Sesión firmada del navegador |
 
-La aplicación crea las 15 tablas al arrancar. Los esquemas están en `app/schema.sql` y `app/schema_postgres.sql`.
+La aplicación crea las tablas al arrancar. Los esquemas están en `app/schema.sql` y `app/schema_postgres.sql`.
 En una PostgreSQL nueva, la carga inicial añade las máquinas predefinidas. Si se ha importado un catálogo antes del primer arranque, no agrega máquinas predefinidas adicionales. El administrador sube sus fotos desde la web.
 El modelo enlaza cada fila de maquinaria con su documento MongoDB mediante la placa.
 
@@ -21,7 +21,9 @@ El modelo enlaza cada fila de maquinaria con su documento MongoDB mediante la pl
 4. En Azure configura `MSPS_DB_ENGINE=postgresql`, los valores `PG*` del ejemplo, una clave de sesión fija y la contraseña inicial del administrador. El comando de inicio es `sh startup.sh`.
 5. Entra como administrador y abre `/admin/diagnostico` para ver el motor activo, las tablas y campos presentes y la conexión con MongoDB.
 
-La herramienta `python -m tools.preparar_postgres_azure` prepara la base `msps` y el usuario `msps_app` en un servidor PostgreSQL ya creado. Para conservar **solo categorías y máquinas** de SQLite, crea primero las tablas con `MSPS_DB_ENGINE=postgresql python -c 'from app.database import init_db; init_db()'` y ejecuta `MSPS_DB_ENGINE=postgresql python -m tools.importar_sqlite_a_postgres --solo-catalogo RUTA_SQLITE`. Las fotos permanecen en MongoDB Atlas y se vinculan por placa. Este modo no traslada usuarios, empresas, facturas ni pedidos: al arrancar, la aplicación crea el administrador con `MSPS_ADMIN_PASSWORD`. Para un traslado completo a una PostgreSQL sin tablas MSPS todavía existe `python -m tools.importar_sqlite_a_postgres RUTA_SQLITE`.
+La herramienta `python -m tools.preparar_postgres_azure` prepara la base `msps` y el usuario `msps_app` en un servidor PostgreSQL ya creado.
+
+El catálogo inicial está en `app/models/catalogo_maquinas.py`. SQLite se crea en el primer arranque local y se excluye de Git. El despliegue en Azure utiliza PostgreSQL. Los dos esquemas SQL definen la persistencia de cada motor. El diagnóstico compara sus campos usando una base SQLite en memoria.
 
 ### Organización MVC
 

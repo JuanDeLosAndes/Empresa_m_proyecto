@@ -8,7 +8,7 @@ from pymongo.errors import PyMongoError
 
 from app.models.almacen import AlmacenNoDisponible
 
-from app.catalogo_maquinas import TARIFAS_COP_POR_HORA, construir_catalogo
+from app.models.catalogo_maquinas import TARIFAS_COP_POR_HORA, construir_catalogo
 from app.database import motor, transaccion
 from app.documentos.store import ejecutar_mongo
 from app.factories import crear_candado_repositorio, crear_maquina_documentos_repositorio

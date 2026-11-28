@@ -12,7 +12,7 @@ from app.database import get_connection
 
 @pytest.fixture
 def client():
-    from app.catalogo_maquinas import construir_catalogo
+    from app.models.catalogo_maquinas import construir_catalogo
     from app.factories import crear_imagenes_repositorio, crear_maquina_documentos_repositorio
 
     with TestClient(create_app()) as c:
@@ -53,7 +53,7 @@ def test_detalle_muestra_galeria_y_cuadro_de_informacion(client):
 
 
 def test_cada_foto_de_cada_maquina_se_descarga_desde_mongodb(client):
-    from app.catalogo_maquinas import construir_catalogo
+    from app.models.catalogo_maquinas import construir_catalogo
 
     for doc in construir_catalogo():
         for img in doc.imagenes:

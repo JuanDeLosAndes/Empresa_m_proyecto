@@ -28,7 +28,11 @@ CLAVE = "MaquinaQA12345678!"
 def navegador():
     with sync_playwright() as motor:
         visible = os.getenv("MSPS_QA_VISIBLE") == "1"
-        browser = motor.chromium.launch(headless=not visible, slow_mo=350 if visible else 0)
+        browser = motor.chromium.launch(
+            headless=not visible,
+            slow_mo=350 if visible else 0,
+            ignore_default_args=["--disable-back-forward-cache"],
+        )
         yield browser
         browser.close()
 
@@ -332,3 +336,43 @@ def test_empresa_invita_y_persona_acepta_desde_configuracion(pagina):
     pagina.once("dialog", lambda dialogo: dialogo.accept())
     pagina.get_by_role("button", name="Retirar de la empresa").click()
     expect(pagina.locator("#integrantes")).to_contain_text("Todavía no hay integrantes")
+
+
+def test_atras_despues_de_quitar_ultima_maquina(pagina):
+    crear_cliente()
+    abrir_excavadora(pagina)
+    ingresar(pagina, CLAVE)
+    expect(pagina.get_by_role("link", name="Configuración de Cliente QA")).to_be_visible()
+    pagina.get_by_role("button", name="Agregar al carrito").click()
+    expect(pagina.locator(".carrito-item")).to_have_count(1)
+    pagina.goto("/maquinas")
+    contador = pagina.locator("#carrito-contador")
+    expect(contador).to_be_visible()
+    expect(contador).to_have_text("1")
+    pagina.locator("a.carrito-flotante").click()
+    pagina.once("dialog", lambda dialogo: dialogo.accept())
+    pagina.get_by_role("button", name="Eliminar").click()
+    expect(pagina.get_by_text("Tu carrito está vacío")).to_be_visible()
+    pagina.go_back()
+    expect(pagina).to_have_url(re.compile(r"/maquinas$"))
+    expect(contador).to_have_text("0")
+    expect(contador).to_be_hidden()
+
+
+@pytest.mark.parametrize("ruta", ["/maquinas", "/configuracion"])
+def test_atras_despues_de_cerrar_sesion(pagina, ruta):
+    crear_cliente()
+    pagina.goto("/")
+    ingresar(pagina, CLAVE)
+    expect(pagina.get_by_role("link", name="Configuración de Cliente QA")).to_be_visible()
+    pagina.goto(ruta)
+    pagina.once("dialog", lambda dialogo: dialogo.accept())
+    pagina.get_by_role("button", name="Cerrar sesión").click()
+    expect(pagina).to_have_url(re.compile(r"/$"))
+    pagina.go_back()
+    nav = pagina.get_by_role("navigation", name="Navegación principal")
+    expect(nav.get_by_role("button", name="Iniciar sesión", exact=True)).to_be_visible()
+    expect(nav.get_by_role("button", name="Registrarse", exact=True)).to_be_visible()
+    expect(pagina.get_by_role("link", name="Configuración de Cliente QA")).to_have_count(0)
+    if ruta == "/configuracion":
+        expect(pagina.locator('[data-auth-panel="login"]')).to_be_visible()

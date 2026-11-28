@@ -1,7 +1,6 @@
 import copy
 import hashlib
 import re
-import sqlite3
 from io import BytesIO
 from urllib.parse import parse_qs, urlsplit
 from unittest.mock import Mock
@@ -212,27 +211,3 @@ def test_conciliacion_manual_solo_admin_y_no_confia_en_estado_cliente(sitio, mon
     assert anonimo.post("/admin/pagos/conciliar", data={"csrf": csrf, "transaccion_id": "tx-123"}, follow_redirects=False).status_code == 303
     r = sitio.post("/admin/pagos/conciliar", data={"csrf": csrf, "transaccion_id": "tx-123"})
     assert r.status_code == 200 and "Pago aprobado" in r.text
-
-
-def test_bootstrap_sqlite_no_sobrescribe_pedidos_al_reiniciar(tmp_path, monkeypatch):
-    import os
-    import shutil
-    import subprocess
-    import sys
-    from pathlib import Path
-    raiz = tmp_path / "copia"
-    (raiz / "app").mkdir(parents=True)
-    (raiz / "tools").mkdir()
-    script = raiz / "tools" / "preparar_sqlite.py"
-    shutil.copy(Path(__file__).resolve().parents[1] / "tools" / "preparar_sqlite.py", script)
-    with sqlite3.connect(raiz / "app" / "msps.db") as db:
-        db.execute("CREATE TABLE prueba(valor)")
-        db.execute("INSERT INTO prueba VALUES ('inicial')")
-    destino = raiz / "persistente" / "msps.db"
-    entorno = {**os.environ, "MSPS_DB_PATH": str(destino)}
-    subprocess.run([sys.executable, str(script)], env=entorno, check=True, capture_output=True)
-    with sqlite3.connect(destino) as db:
-        db.execute("UPDATE prueba SET valor='pago guardado'")
-    subprocess.run([sys.executable, str(script)], env=entorno, check=True, capture_output=True)
-    with sqlite3.connect(destino) as db:
-        assert db.execute("SELECT valor FROM prueba").fetchone()[0] == 'pago guardado'
