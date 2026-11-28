@@ -1,15 +1,11 @@
 {% if sesion and sesion.tipo in ('empresa', 'persona_natural') %}
-<section class="equipo-acceso" aria-label="Gestión de empresa">
-    <h2>{{ sesion.nombre }}</h2>
-    <div class="equipo-acciones">
-        {% if sesion.tipo == 'empresa' %}
-        <a class="equipo-btn" href="/mi-empresa#solicitudes">Solicitudes de ingreso</a>
-        <a class="equipo-btn secundaria" href="/mi-empresa#integrantes">Gestionar integrantes</a>
-        {% else %}
-        <a class="equipo-btn" href="/mi-empresa">Mi empresa</a>
-        {% endif %}
-    </div>
-</section>
+<a class="cuenta-tuerca" href="/configuracion" aria-label="Configuración de {{ sesion.nombre }}" title="Configuración de cuenta">
+    <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor"
+         stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M9.5 3.5 10 2h4l.5 1.5.5 1 1.4.8 1.3-.1 1.5-.4 2 3.4-1.1 1.2-.7 1.1v3l.7 1.1 1.1 1.2-2 3.4-1.5-.4-1.3-.1-1.4.8-.5 1L14 22h-4l-.5-1.5-.5-1-1.4-.8-1.3.1-1.5.4-2-3.4 1.1-1.2.7-1.1v-3l-.7-1.1-1.1-1.2 2-3.4 1.5.4 1.3.1L9 4.5Z"/>
+        <circle cx="12" cy="12" r="3.25"/>
+    </svg>
+</a>
 {% endif %}
 <footer class="footer">
 

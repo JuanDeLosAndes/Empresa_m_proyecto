@@ -11,19 +11,11 @@
         <button type="button" class="tema-boton" aria-pressed="false" data-tema>Modo noche</button>
         <div class="topbar__auth" data-auth-root>
             {% if sesion %}
-                {% if sesion.tipo == 'persona_natural' %}
-                    <a class="topbar__link" href="/mi-empresa">Mi empresa</a>
-                {% elif sesion.tipo == 'administrador' %}
+                {% if sesion.tipo == 'administrador' %}
                     <a class="topbar__link" href="/maquinas">Administrar máquinas</a>
-                {% elif sesion.tipo == 'empresa' %}
-                    <a class="topbar__link" href="/mi-empresa#solicitudes">Solicitudes</a>
                 {% endif %}
-                {% if sesion.tipo in ('persona_natural', 'empresa') %}
-                <a class="cuenta-tuerca" href="/configuracion" aria-label="Configuración de {{ sesion.nombre }}" title="Configuración de cuenta">
-                    <span aria-hidden="true">⚙︎</span>
-                </a>
-                {% else %}
-                <span class="topbar__user">Hola, {{ sesion.nombre }}</span>
+                {% if sesion.tipo not in ('persona_natural', 'empresa') %}
+                    <span class="topbar__user">Hola, {{ sesion.nombre }}</span>
                 {% endif %}
                 <form action="/logout" method="post" onsubmit="return confirm('¿Estás seguro de cerrar sesión?')" style="display:inline">
                     <button type="submit" class="topbar__link">Cerrar sesión</button>

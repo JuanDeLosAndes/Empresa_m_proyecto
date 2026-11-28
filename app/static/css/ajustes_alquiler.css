@@ -44,19 +44,50 @@ html[data-tema="noche"] .carrito-container :is(.btn-seguir,.resumen-total,.horas
 }
 html[data-tema="noche"] .carrito-container :is(a,.total-precio) { color: #ffb07c; }
 html[data-tema="noche"] .carrito-container .carrito-foto img { background: var(--suave); }
-.unidad-alquiler { padding: .4rem .65rem; border: 1px solid var(--borde); border-radius: .45rem; color: var(--tinta); background: var(--superficie); font: inherit; }
-.duracion-alquiler { min-width: 0; margin: .75rem 0; padding: 0; border: 0; }
-.duracion-alquiler legend { margin-bottom: .5rem; font-weight: 700; }
-.duracion-alquiler label, .duracion-horas { display: grid; gap: .3rem; margin: 0; color: var(--tinta); }
-.duracion-alquiler .unidad-alquiler { width: fit-content; max-width: 100%; }
-.duracion-campos { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-top: .6rem; }
-.duracion-alquiler input, .duracion-pasos button {
-    box-sizing: border-box; min-height: 2.4rem; padding: .35rem .45rem; border: 1px solid var(--borde);
-    border-radius: .4rem; background: var(--superficie); color: var(--tinta); font: inherit;
+.duracion-alquiler {
+    box-sizing: border-box;
+    width: min(100%, 24rem);
+    min-width: 0;
+    margin: .75rem 0 0;
+    padding: .65rem 1rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--superficie);
+    color: var(--tinta);
 }
-.duracion-alquiler input { width: 5rem; text-align: center; }
-.duracion-pasos { display: inline-flex; gap: .2rem; align-items: center; }
-.duracion-pasos button { min-width: 2rem; cursor: pointer; }
-.duracion-alquiler [hidden], .carrito-foto small[hidden] { display: none; }
+.duracion-alquiler legend { padding: 0 .2rem; font-weight: 700; }
+.duracion-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+}
+.duracion-alquiler .duracion-campos label {
+    display: grid;
+    gap: .35rem;
+    min-width: 0;
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--tinta);
+}
+.duracion-campos input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: .5rem .7rem;
+    border: 1px solid #afb5bb;
+    border-radius: 8px;
+    background: var(--superficie);
+    color: var(--tinta);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+html[data-tema="noche"] .duracion-campos input {
+    background: var(--suave);
+    border-color: #776e64;
+}
+.carrito-item-info { min-width: 0; }
+.carrito-foto small[hidden] { display: none; }
 .duracion-alquiler [data-error-duracion]:not(:empty) { display: block; margin-top: .5rem; }
 #estado-carrito { min-height: 1.6em; }

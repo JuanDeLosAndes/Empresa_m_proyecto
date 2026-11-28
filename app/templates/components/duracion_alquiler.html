@@ -1,30 +1,16 @@
 {% macro duracion(horas, placa) %}
-{% set mixto = horas >= 24 %}
 <fieldset class="duracion-alquiler" data-duracion>
     <legend>Duración del alquiler</legend>
-    <label>
-        Modalidad
-        <select class="unidad-alquiler" aria-label="Modalidad de alquiler de {{ placa }}">
-            <option value="1"{% if not mixto %} selected{% endif %}>Horas</option>
-            <option value="24"{% if mixto %} selected{% endif %}>Días y horas</option>
-        </select>
-    </label>
     <div class="duracion-campos">
-        <label data-grupo-dias{% if not mixto %} hidden{% endif %}>
-            Días
+        <label>Días
             <input data-dias type="number" inputmode="numeric" min="0" max="89478485"
-                   step="1" required value="{{ horas // 24 }}"{% if not mixto %} disabled{% endif %}>
+                   step="1" required value="{{ horas // 24 }}" aria-describedby="error-duracion-{{ placa }}">
         </label>
-        <div class="duracion-horas">
-            <label for="horas-{{ placa }}" data-etiqueta-horas>{{ 'Horas adicionales' if mixto else 'Horas' }}</label>
-            <span class="duracion-pasos">
-                <button type="button" data-paso="-1" aria-label="Quitar una hora">−</button>
-                <input id="horas-{{ placa }}" data-horas type="number" inputmode="numeric" min="{{ 0 if mixto else 1 }}"
-                       max="2147483647" step="1" required value="{{ horas % 24 if mixto else horas }}">
-                <button type="button" data-paso="1" aria-label="Añadir una hora">+</button>
-            </span>
-        </div>
+        <label>Horas
+            <input data-horas type="number" inputmode="numeric" min="0" max="2147483647"
+                   step="1" required value="{{ horas % 24 }}" aria-describedby="error-duracion-{{ placa }}">
+        </label>
     </div>
-    <small data-error-duracion role="status"></small>
+    <small id="error-duracion-{{ placa }}" data-error-duracion role="status"></small>
 </fieldset>
 {% endmacro %}

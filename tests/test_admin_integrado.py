@@ -79,4 +79,4 @@ def test_persona_no_puede_editar_y_acceso_comun(clientes):
     for ruta in ("/", "/maquinas", f"/maquina/{maquina.id_maquinaria}", "/mi-empresa", "/carrito", "/checkout"):
         respuesta = usuario.get(ruta)
         assert respuesta.status_code == 200
-        assert 'class="equipo-acceso"' in respuesta.text
+        assert respuesta.text.count('class="cuenta-tuerca" href="/configuracion"') == 1

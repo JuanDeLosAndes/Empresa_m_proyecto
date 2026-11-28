@@ -1,10 +1,24 @@
-.topbar .cuenta-tuerca {
-    display: inline-grid; place-items: center; width: 42px; height: 42px;
-    flex: none; border: 1px solid var(--borde); border-radius: 50%;
-    background: var(--superficie); color: var(--tinta); text-decoration: none;
-    font-family: system-ui, sans-serif; font-size: 25px; line-height: 1;
+.cuenta-tuerca {
+    position: fixed;
+    left: max(1rem, env(safe-area-inset-left));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 85;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    box-sizing: border-box;
+    border: 1px solid var(--borde);
+    border-radius: 15px;
+    background: var(--superficie);
+    color: var(--accion);
+    box-shadow: 0 3px 12px #38271924;
 }
-.topbar .cuenta-tuerca:hover, .topbar .cuenta-tuerca:focus-visible { border-color: var(--accion); color: var(--accion); }
+.cuenta-tuerca:hover, .cuenta-tuerca:focus-visible {
+    border-color: currentColor;
+    background: var(--suave);
+}
+html[data-tema="noche"] .cuenta-tuerca { color: #ffac77; }
 .cuenta-panel {
     max-width: 1024px; margin: clamp(1rem, 4vw, 3rem) auto; padding: 0 1rem;
     color: var(--tinta); line-height: 1.5;
@@ -39,4 +53,3 @@
 .cuenta-tarjetas .equipo-acciones { display: flex; gap: .5rem; flex-wrap: wrap; }
 .cuenta-respuesta:empty { display: none; }
 .cuenta-panel :focus-visible { outline: 2px solid var(--color-orange, #e16c27); outline-offset: 2px; }
-html[data-tema="noche"] .cuenta-tuerca:hover { color: #ffac77; }
