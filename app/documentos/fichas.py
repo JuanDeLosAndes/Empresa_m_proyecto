@@ -58,7 +58,7 @@ class FichaTecnica(ABC):
 
 
 class FichaTecnicaFactory:
-    """Creador: decide qué subclase de FichaTecnica instanciar."""
+
 
     _registro: ClassVar[dict[str, type[FichaTecnica]]] = {}
 

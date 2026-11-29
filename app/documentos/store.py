@@ -18,7 +18,6 @@ class MongoTemporalmenteNoDisponible(ServerSelectionTimeoutError):
 
 
 class MongoConnection:
-    """Un cliente y su pool de conexiones por proceso."""
     _instance = None
     _lock = threading.Lock()
 

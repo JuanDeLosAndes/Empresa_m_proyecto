@@ -17,7 +17,6 @@ class CarritoRepositorioBase(ABC):
         ...
 
 class CarritoRepositorioSesion(CarritoRepositorioBase):
-    """Guarda el carrito en request.session['carrito']."""
 
     CLAVE_SESION = "carrito"
 

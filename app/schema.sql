@@ -146,8 +146,6 @@ CREATE TABLE IF NOT EXISTS registros_pendientes (
 
 
 
--- Pedidos de pago: conserva el precio y las horas que se confirmaron al pagar.
--- La identidad del comprador incluye el tipo: empresas y usuarios tienen IDs distintos.
 CREATE TABLE IF NOT EXISTS pedidos_pago (
     referencia TEXT PRIMARY KEY,
     propietario_tipo TEXT NOT NULL,

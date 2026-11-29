@@ -55,7 +55,6 @@ class _SesionPostgres:
         self._conexion = conexion
 
     def execute(self, consulta, valores=()):
-        # Las consultas de la aplicación usan ? exclusivamente para parámetros.
         if valores:
             return self._conexion.execute(consulta.replace("?", "%s"), valores)
         return self._conexion.execute(consulta)

@@ -96,7 +96,6 @@ class MaquinaDocumento:
 
 
 class MaquinaDocumentoBuilder:
-    """Construye un MaquinaDocumento paso a paso. Reutilizable: build() reinicia."""
 
     def __init__(self) -> None:
         self._reiniciar()
@@ -118,9 +117,6 @@ class MaquinaDocumentoBuilder:
         categoria: str,
         slug: Optional[str] = None,
     ) -> "MaquinaDocumentoBuilder":
-        """`slug` identifica al documento y a su carpeta de fotos. Por defecto
-        se deriva de marca + modelo + placa; se puede fijar a mano cuando la
-        placa todavía no se conoce, para que no cambie al corregirla."""
         self._identidad = {
             "placa": placa.strip(),
             "marca": marca.strip(),

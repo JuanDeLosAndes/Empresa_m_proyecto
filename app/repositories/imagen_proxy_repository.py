@@ -15,7 +15,6 @@ CACHE_TTL_POR_DEFECTO = 300.0  # segundos que una foto puede vivir en memoria
 
 
 class ImagenesProxyConCache(AlmacenImagenes):
-    """Proxy (patrón estructural): misma interfaz que ImagenesGridFS, pero con caché LRU."""
 
     def __init__(
         self,
@@ -30,10 +29,8 @@ class ImagenesProxyConCache(AlmacenImagenes):
         self._reloj = reloj
         self._cache: OrderedDict[str, tuple[ImagenBinaria, float]] = OrderedDict()
         self._bytes = 0
-        # Sube con cada escritura/borrado: evita guardar en caché una lectura vieja
-        # que terminó justo después de que otro hilo cambió la foto.
         self._version = 0
-        self._candado = threading.Lock()  # FastAPI atiende rutas síncronas en varios hilos
+        self._candado = threading.Lock()  
 
     @property
     def bytes_en_cache(self) -> int:

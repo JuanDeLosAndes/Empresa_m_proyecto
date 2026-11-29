@@ -59,13 +59,7 @@ def crear_carrito(request: Request) -> CarritoModel:
 
 
 def crear_maquina_documentos_repositorio() -> MaquinaDocumentosMongo:
-    """Factory Method: centraliza qué implementación del repositorio de
-    documentos (ficha técnica + referencias a imágenes) usa la app.
 
-    Hoy es MongoDB sobre el Singleton MongoConnection. Los Modelos reciben el
-    resultado tipado como las interfaces MaquinaDocumentosLector /
-    MaquinaDocumentosEscritor.
-    """
     global _documentos
     if _documentos is None:
         with _candado_documentos:
@@ -75,12 +69,7 @@ def crear_maquina_documentos_repositorio() -> MaquinaDocumentosMongo:
 
 
 def crear_imagenes_repositorio() -> ImagenesProxyConCache:
-    """Factory Method: repositorio de los bytes de las fotos.
 
-    Devuelve el Proxy con caché (una única instancia por proceso) que envuelve a
-    ImagenesGridFS. Tamaño y vida de la caché se pueden ajustar con las variables
-    MSPS_CACHE_IMAGENES_MB y MSPS_CACHE_IMAGENES_TTL (segundos).
-    """
     global _proxy_imagenes
     if _proxy_imagenes is None:
         with _candado_proxy:

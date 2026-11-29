@@ -9,7 +9,7 @@ from app.documentos import galeria as g
 from app.documentos.maquina_documento import ImagenMaquina, MaquinaDocumento
 from app.models.maquinaria import Maquinaria
 from app.documentos.imagen import AlmacenImagenes, ImagenBinaria
-from app.procesar_imagen import MAX_BYTES, FotoInvalida, procesar_foto
+from app.services.procesar_imagen import MAX_BYTES, FotoInvalida, procesar_foto
 
 
 @dataclass(frozen=True)

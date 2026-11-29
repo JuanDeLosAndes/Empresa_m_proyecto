@@ -51,7 +51,7 @@ class ConfiguracionWompi:
 
 
 class Wompi:
-    """Checkout alojado: la aplicación no recibe números de tarjeta ni CVV."""
+
     def __init__(self, configuracion: ConfiguracionWompi):
         self.config = configuracion
         self.ambiente = configuracion.ambiente
@@ -70,7 +70,7 @@ class Wompi:
         return "https://checkout.wompi.co/p/?" + urlencode(parametros)
 
     def validar_evento(self, evento: dict, checksum_header: str = "") -> str:
-        """Las propiedades se leen en el orden enviado por Wompi, no se fijan."""
+
         try:
             if evento["environment"] != self.ambiente:
                 raise ValueError
